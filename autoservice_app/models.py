@@ -52,6 +52,5 @@ class OrderService(models.Model):
     servisas = models.ForeignKey(Service, on_delete=models.SET_NULL, null=True)
     kiekis = models.FloatField(default=1)
 
-    def __str__(self) -> str:
-        return f"{self.remonto_uzsakymas} – {self.servisas} (x{self.kiekis})"
+
 
