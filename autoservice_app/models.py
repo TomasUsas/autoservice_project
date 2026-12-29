@@ -47,7 +47,11 @@ class RepairOrder(models.Model):
         verbose_name_plural = "užsakymų istorija"
 
     def __str__(self) -> str:
-        return f"{self.vardas}, {self.gedimas}, {self.data}, {self.statusas}"
+        return f"{self.gedimas}, {self.data}, {self.statusas}"
+
+    def total(self):
+        res= sum(eilute.line_sum() for eilute in self.orderservice_set.all())
+        return str(res)
 
 
 class Service(models.Model):
@@ -55,6 +59,7 @@ class Service(models.Model):
     kaina = models.FloatField()
     paslaugos_aprasymas = models.TextField(blank=True, null=True)
     darbo_valandos = models.FloatField(default=1.0, verbose_name="darbo_valandos")
+
 
     class Meta:
         verbose_name = "Atliekami darbai"
@@ -67,6 +72,9 @@ class OrderService(models.Model):
     remonto_uzsakymas = models.ForeignKey(RepairOrder, on_delete=models.SET_NULL, null=True)
     servisas = models.ForeignKey(Service, on_delete=models.SET_NULL, null=True)
     kiekis = models.FloatField(default=1)
+
+    def line_sum(self):
+        return self.kiekis * self.servisas.kaina
 
     class Meta:
         verbose_name = "Užsakymų eilutės"
